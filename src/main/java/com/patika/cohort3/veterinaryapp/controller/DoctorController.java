@@ -37,7 +37,7 @@ public class DoctorController {
 
     @PutMapping()
     @ResponseStatus(HttpStatus.OK)
-    public ResultData<DoctorResponse> update(@RequestBody DoctorUpdateRequest request) {
+    public ResultData<DoctorResponse> update(@Valid @RequestBody DoctorUpdateRequest request) {
         Doctor updateDoctor = this.doctorMapper.asEntity(request);
         this.doctorService.update(updateDoctor);
         DoctorResponse doctorResponse = this.doctorMapper.mapToResponse(updateDoctor);
