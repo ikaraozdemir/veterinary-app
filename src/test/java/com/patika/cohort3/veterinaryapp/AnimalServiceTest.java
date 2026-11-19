@@ -161,7 +161,6 @@ public class AnimalServiceTest {
         updatedAnimal.setId(10L);
         updatedAnimal.setName("Duplicate Name");
         updatedAnimal.setCustomer(customer);
-        updatedAnimal.setCustomer(customer);
 
         Animal existingAnimal = new Animal();
         existingAnimal.setId(20L);
@@ -203,5 +202,37 @@ public class AnimalServiceTest {
 
         assertTrue(result);
         verify(animalRepository, times(1)).delete(existingAnimal);        
+    }
+
+    @Test 
+    void update_WhenOnlyNameProvided_ShouldKeepOtherFields() {
+        Animal existingAnimal = new Animal();
+        Customer customer = new Customer();
+        customer.setId(1L);
+        existingAnimal.setId(10L);
+        existingAnimal.setName("Boncuk");
+        existingAnimal.setBreed("Tekir");
+        existingAnimal.setColor("Beyaz");
+        existingAnimal.setCustomer(customer);
+        
+
+        Animal updatedAnimal = new Animal();
+        updatedAnimal.setId(10L);
+        updatedAnimal.setName("Pamuk");
+        updatedAnimal.setCustomer(customer);
+
+        when(customerService.getById(1L)).thenReturn(customer);
+
+        when(animalRepository.findById(10L)).thenReturn(Optional.of(existingAnimal));
+
+        when(animalRepository.findAnimalByNameAndCustomerId("Pamuk", 1L)).thenReturn(Optional.empty());
+
+        when(animalRepository.save(any(Animal.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        Animal result = animalService.update(updatedAnimal);
+
+        assertEquals("Pamuk", result.getName());
+        assertEquals("Tekir", result.getBreed());
+        assertEquals("Beyaz", result.getColor());  
     }
 }
