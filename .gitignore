@@ -42,3 +42,5 @@ build/
 
 
 .agents/
+!src/main/resources/db/migration/*.sql
+!src/main/resources/db/seed/*.sql

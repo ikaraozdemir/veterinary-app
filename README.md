@@ -78,11 +78,16 @@ java -version
    createdb -U postgres veterinary
    ```
 4. Copy `.env.example` to `.env` and fill in your database settings (`DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USERNAME`, `DB_PASSWORD`).
-5. Start the application with the `dev` profile (the default). Hibernate creates the tables on first run:
+5. Start the application with the `dev` profile (the default):
    ```bash
    ./mvnw spring-boot:run
    ```
-6. Open Swagger UI at http://localhost:8080/swagger-ui/index.html to add sample data.
+   On first run Flyway creates the tables (`src/main/resources/db/migration`). In the `dev` profile it also loads made-up sample customers, doctors, animals, vaccines and appointments (`src/main/resources/db/seed`). The sample data is loaded only when the database is empty. Hibernate only validates the schema; it never changes it.
+6. Open Swagger UI at http://localhost:8080/swagger-ui/index.html to try the endpoints.
+
+### Changing the schema
+
+Never edit a migration that has already been applied. Add a new file instead, for example `V2__add_appointment_note.sql`, next to `V1__init.sql`, and update the entity to match.
 
 ## Secreenshots
 * UML Diagram
