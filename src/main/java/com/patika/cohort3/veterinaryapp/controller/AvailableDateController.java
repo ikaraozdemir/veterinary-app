@@ -1,7 +1,6 @@
 package com.patika.cohort3.veterinaryapp.controller;
 
 import com.patika.cohort3.veterinaryapp.dto.request.available.date.AvailableDateSaveRequest;
-import com.patika.cohort3.veterinaryapp.dto.request.available.date.AvailableDateUpdateRequest;
 import com.patika.cohort3.veterinaryapp.dto.response.available.date.AvailableDateResponse;
 import com.patika.cohort3.veterinaryapp.entity.AvailableDate;
 
@@ -21,24 +20,17 @@ import java.util.List;
 @RequestMapping("/v1/available-dates")
 @RequiredArgsConstructor
 public class AvailableDateController {
+
     private final AvailableDateService availableDateService;
+    private final AvailableDateMapper availableDateMapper;
 
     @PostMapping()
     @ResponseStatus(HttpStatus.CREATED)
     public ResultData<AvailableDateResponse> save(@Valid @RequestBody AvailableDateSaveRequest request) {
-        AvailableDate saveAvailableDate = AvailableDateMapper.INSTANCE.asEntity(request);
+        AvailableDate saveAvailableDate = this.availableDateMapper.asEntity(request);
         this.availableDateService.save(saveAvailableDate);
-        AvailableDateResponse availableDateResponse = AvailableDateMapper.INSTANCE.mapToResponse(saveAvailableDate);
+        AvailableDateResponse availableDateResponse = this.availableDateMapper.mapToResponse(saveAvailableDate);
         return ResultHelper.created(availableDateResponse);
-    }
-
-    @PutMapping()
-    @ResponseStatus(HttpStatus.OK)
-    public ResultData<AvailableDateResponse> update(@Valid @RequestBody AvailableDateUpdateRequest request) {
-        AvailableDate updateAvailableDate = AvailableDateMapper.INSTANCE.asEntity(request);
-        this.availableDateService.update(updateAvailableDate);
-        AvailableDateResponse availableDateResponse = AvailableDateMapper.INSTANCE.mapToResponse(updateAvailableDate);
-        return ResultHelper.success(availableDateResponse);
     }
 
     @DeleteMapping("/{id}")
@@ -52,7 +44,7 @@ public class AvailableDateController {
     @ResponseStatus(HttpStatus.OK)
     public ResultData<List<AvailableDateResponse>> findAll() {
         List<AvailableDate> availableDates = this.availableDateService.findAll();
-        List<AvailableDateResponse> responses = AvailableDateMapper.INSTANCE.mapToResponse(availableDates);
+        List<AvailableDateResponse> responses = this.availableDateMapper.mapToResponse(availableDates);
         return ResultHelper.success(responses);
     }
 
@@ -60,7 +52,7 @@ public class AvailableDateController {
     @ResponseStatus(HttpStatus.OK)
     public ResultData<AvailableDateResponse> findById(@PathVariable("id") Long id) {
         AvailableDate availableDate = this.availableDateService.getById(id);
-        AvailableDateResponse response = AvailableDateMapper.INSTANCE.mapToResponse(availableDate);
+        AvailableDateResponse response = this.availableDateMapper.mapToResponse(availableDate);
         return ResultHelper.success(response);
     }
 

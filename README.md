@@ -49,7 +49,6 @@ The Veterinary Management System is a REST API developed as part of the Patika+ 
 |                                                                    |                 |                                                                                                      |
 | **available_date**                                                 |                 |                                                                                                      |
 | `/v1/available-dates`                                              |       GET       | Retrieves all available dates for doctors                                                            |
-| `/v1/available-dates`                                              |       PUT       | Updates the available date with the given ID                                                         |
 | `/v1/available-dates`                                              |      POST       | Adds a new available date                                                                            |
 | `/v1/available-dates/{id}`                                         |       GET       | Retrieves the available date with the given ID                                                       |
 | `/v1/available-dates/{id}`                                         |     DELETE      | Deletes the available date with the given ID                                                         |
@@ -66,7 +65,7 @@ The Veterinary Management System is a REST API developed as part of the Patika+ 
 
 ## Installation
 
-1. Make sure that at least Java 22.0.1 is installed on your system.
+1. Make sure that Java 25 LTS or later is installed on your system.
 ```bash
 java -version
 ```
@@ -74,13 +73,16 @@ java -version
 ```bash
    git clone https://github.com/ikaraozdemir/veterinary-app.git
    ```
-3. Follow these steps to import the PostgreSQL backup file located inside the project folder:
-    *  Navigate to the project folder in the terminal.
-    * Import the PostgreSQL backup file:
+3. Create an empty PostgreSQL database named `veterinary`:
    ```bash
-   psql -U username -d database_name -f backup_file.sql
+   createdb -U postgres veterinary
    ```
-4. Before establishing the database connection, update the username and password in database.properties.
+4. Copy `.env.example` to `.env` and fill in your database settings (`DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USERNAME`, `DB_PASSWORD`).
+5. Start the application with the `dev` profile (the default). Hibernate creates the tables on first run:
+   ```bash
+   ./mvnw spring-boot:run
+   ```
+6. Open Swagger UI at http://localhost:8080/swagger-ui/index.html to add sample data.
 
 ## Secreenshots
 * UML Diagram

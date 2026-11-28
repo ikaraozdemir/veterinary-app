@@ -31,3 +31,14 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Secrets ###
+.env
+
+### Database dumps (may contain personal data) ###
+*.sql
+*.dump
+*.backup
+
+
+.agents/
