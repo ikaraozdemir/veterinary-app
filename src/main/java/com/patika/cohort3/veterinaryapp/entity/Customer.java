@@ -1,12 +1,14 @@
 package com.patika.cohort3.veterinaryapp.entity;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
-import lombok.Data;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.util.List;
 
 @Entity
-@Data
+@Getter
+@Setter
 @Table(uniqueConstraints = {@UniqueConstraint(columnNames = {"mpNo"}, name = "uk_mpno")})
 public class Customer {
     @Id
