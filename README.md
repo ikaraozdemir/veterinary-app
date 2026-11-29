@@ -1,7 +1,5 @@
 # Veterinary Management System
 
-![Vet_dog](images/pexels-sam-lion-5731874.jpg )
-
 The Veterinary Management System is a REST API developed as part of the Patika+ Full Stack Web Development Bootcamp. The system efficiently manages CRUD operations for customers, doctors, animals, animal vaccines, and appointments.
 
 ## Technologies
