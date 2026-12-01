@@ -9,10 +9,11 @@ import com.patika.cohort3.veterinaryapp.service.abstracts.AnimalService;
 import com.patika.cohort3.veterinaryapp.service.abstracts.AppointmentService;
 import com.patika.cohort3.veterinaryapp.service.abstracts.DoctorService;
 import lombok.RequiredArgsConstructor;
+import com.patika.cohort3.veterinaryapp.service.validation.AppointmentValidator;
 import org.springframework.stereotype.Service;
+
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -20,45 +21,15 @@ public class AppointmentServiceImp implements AppointmentService {
     private final AppointmentRepository appointmentRepository;
     private final DoctorService doctorService;
     private final AnimalService animalService;
-
+    private final AppointmentValidator appointmentValidator;
 
     @Override
     public Appointment save(Appointment appointment) {
-
         Doctor doctor = this.doctorService.getById(appointment.getDoctor().getId());
         Animal animal = this.animalService.getById(appointment.getAnimal().getId());
-
-
-        Doctor doctorWithAvailableDate = this.doctorService.findByIdAndAvailableDatesDate(
-                appointment.getDoctor().getId(), appointment.getAppointmentDate().toLocalDate());
-        if (doctorWithAvailableDate == null) {
-            throw new DoctorNotAvailableException("The doctor is not working on the specified day.");
-        }
-
-        Optional<Appointment> optionalAppointment = this.appointmentRepository.findAppointmentByAppointmentDateAndDoctorId(
-                appointment.getAppointmentDate(), appointment.getDoctor().getId());
-        if (optionalAppointment.isPresent()) {
-            throw new AlreadyExistsException("An appointment has already been scheduled for this date and time for this doctor.");
-        }
-
-        Optional<Appointment> optionalAppointmentForAnimal = this.appointmentRepository.findAppointmentByAppointmentDateAndAnimalId(
-                appointment.getAppointmentDate(), appointment.getAnimal().getId());
-        if (optionalAppointmentForAnimal.isPresent()) {
-            throw new AlreadyExistsException("An appointment has already been scheduled for this date and time for this animal.");
-        }
-
-        if (!(appointment.getAppointmentDate().getMinute() == 0)) {
-            throw new DateValidationException("Appointment cannot be scheduled. The time must be at the start of the hour.");
-        }
-
-        if (appointment.getAppointmentDate().getHour() < 9 || appointment.getAppointmentDate().getHour() >= 19) {
-            throw new DateValidationException(
-                    "Appointment cannot be scheduled. " +
-                            "The requested appointment time falls outside of our working hours for this doctor.");
-        }
+        this.appointmentValidator.validate(appointment.getAppointmentDate(), doctor.getId(), animal.getId(), null);
 
         appointment.setDoctor(doctor);
-
         appointment.setAnimal(animal);
         return appointmentRepository.save(appointment);
     }
@@ -67,40 +38,12 @@ public class AppointmentServiceImp implements AppointmentService {
     public Appointment update(Appointment appointment) {
         this.getById(appointment.getId());
 
-        Doctor optionalDoctor = this.doctorService.getById(appointment.getDoctor().getId());
+        Doctor doctor = this.doctorService.getById(appointment.getDoctor().getId());
         Animal animal = this.animalService.getById(appointment.getAnimal().getId());
 
-        Doctor doctorWithAvailableDate = this.doctorService.findByIdAndAvailableDatesDate(
-                appointment.getDoctor().getId(), appointment.getAppointmentDate().toLocalDate());
+        this.appointmentValidator.validate(appointment.getAppointmentDate(), doctor.getId(), animal.getId(), appointment.getId());
 
-        if (doctorWithAvailableDate == null) {
-            throw new DoctorNotAvailableException("The doctor is not available on the specified day.");
-        }
-        //Ensure that the appointment ID is different from the one you wish to update
-        Optional<Appointment> optionalAppointment = this.appointmentRepository.findAppointmentByAppointmentDateAndDoctorId(
-                appointment.getAppointmentDate(), appointment.getDoctor().getId());
-        if (optionalAppointment.isPresent() && !(optionalAppointment.get().getId().equals(appointment.getId()))){
-            throw new AlreadyExistsException("An appointment has already been scheduled for this date and time for this doctor.");
-        }
-
-        Optional<Appointment> optionalAppointmentForAnimal = this.appointmentRepository.findAppointmentByAppointmentDateAndAnimalId(
-                appointment.getAppointmentDate(), appointment.getAnimal().getId());
-        if (optionalAppointmentForAnimal.isPresent() && !(optionalAppointmentForAnimal.get().getId().equals(appointment.getId()))) {
-            throw new AlreadyExistsException("An appointment has already been scheduled for this date and time for this animal.");
-        }
-
-        if (!(appointment.getAppointmentDate().getMinute() == 0)) {
-            throw new DateValidationException("Appointment cannot be scheduled. The time must be at the start of the hour.");
-        }
-
-        if (appointment.getAppointmentDate().getHour() < 9 || appointment.getAppointmentDate().getHour() >= 19) {
-            throw new DateValidationException(
-                    "Appointment cannot be scheduled. " +
-                            "The requested appointment time falls outside of our working hours for this doctor.");
-        }
-
-
-        appointment.setDoctor(optionalDoctor);
+        appointment.setDoctor(doctor);
         appointment.setAnimal(animal);
         return this.appointmentRepository.save(appointment);
     }
@@ -136,5 +79,4 @@ public class AppointmentServiceImp implements AppointmentService {
     public List<Appointment> getByDoctorId(Long id) {
         return appointmentRepository.findByDoctorId(id);
     }
-
 }

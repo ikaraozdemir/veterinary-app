@@ -14,7 +14,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -83,10 +82,5 @@ public class DoctorServiceImp implements DoctorService {
     @Override
     public List<Doctor> findAll() {
         return this.doctorRepository.findAll();
-    }
-
-    @Override
-    public Doctor findByIdAndAvailableDatesDate(Long id, LocalDate availableDate) {
-        return this.doctorRepository.findByIdAndAvailableDatesDate(id,availableDate).orElse(null);
     }
 }
