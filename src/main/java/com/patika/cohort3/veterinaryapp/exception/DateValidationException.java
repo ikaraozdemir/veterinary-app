@@ -1,7 +1,9 @@
 package com.patika.cohort3.veterinaryapp.exception;
 
-public class DateValidationException extends RuntimeException {
+import org.springframework.http.HttpStatus;
+
+public class DateValidationException extends BusinessException {
     public DateValidationException(String message) {
-        super(message);
+        super(message, HttpStatus.BAD_REQUEST);
     }
 }
