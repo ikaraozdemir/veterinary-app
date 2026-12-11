@@ -1,7 +1,9 @@
 package com.patika.cohort3.veterinaryapp.exception;
 
-public class AppointmentExistsException extends RuntimeException {
+import org.springframework.http.HttpStatus;
+
+public class AppointmentExistsException extends BusinessException {
     public AppointmentExistsException(String message) {
-        super(message);
+        super(message, HttpStatus.CONFLICT);
     }
 }

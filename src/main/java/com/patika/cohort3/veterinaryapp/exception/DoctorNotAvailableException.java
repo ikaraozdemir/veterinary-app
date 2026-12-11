@@ -1,7 +1,9 @@
 package com.patika.cohort3.veterinaryapp.exception;
 
-public class DoctorNotAvailableException extends RuntimeException {
+import org.springframework.http.HttpStatus;
+
+public class DoctorNotAvailableException extends BusinessException {
     public DoctorNotAvailableException(String message) {
-        super(message);
+        super(message, HttpStatus.UNPROCESSABLE_CONTENT);
     }
 }
