@@ -1,115 +1,145 @@
 # Veterinary Management System
 
-The Veterinary Management System is a REST API developed as part of the Patika+ Full Stack Web Development Bootcamp. The system efficiently manages CRUD operations for customers, doctors, animals, animal vaccines, and appointments.
+A REST API for running a veterinary clinic: customers and their animals, doctors and their working days, vaccinations and appointments. It started as a project for the Patika+ Full Stack Web Development Bootcamp and is being improved step by step through [issues](https://github.com/ikaraozdemir/veterinary-app/issues).
 
-## Technologies
+> [!WARNING]
+> The API has no authentication yet ([#12](https://github.com/ikaraozdemir/veterinary-app/issues/12)). Run it only on your own machine, and only with made-up data.
 
- 
-<img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/java/java-original.svg" alt="java" width="40" height="40"/><img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/postgresql/postgresql-original-wordmark.svg" alt="postgresql" width="45" height="45"/><img src="https://www.vectorlogo.zone/logos/getpostman/getpostman-icon.svg" alt="postman" width="45" height="45"/> <img src="https://www.vectorlogo.zone/logos/springio/springio-icon.svg" alt="spring" width="45" height="45"/> <img width="50" style="margin-right: 10px;" src="https://user-images.githubusercontent.com/25181517/192107858-fe19f043-c502-4009-8c47-476fc89718ad.png" alt="REST" title="REST"/><img width="50" style="margin-right: 10px;" src="https://user-images.githubusercontent.com/25181517/186711335-a3729606-5a78-4496-9a36-06efcc74f800.png" alt="Swagger" title="Swagger"/><img width="50"  src="https://user-images.githubusercontent.com/25181517/192108890-200809d1-439c-4e23-90d3-b090cf9a4eea.png" alt="IntelliJ" title="IntelliJ"/>
+## Features
 
-## API Endpoints
+- Create, read, update and delete customers, animals, doctors, vaccines and appointments
+- Appointments are accepted only on the hour, within working hours, on a day the doctor works, and when both the doctor and the animal are free
+- A vaccine cannot be repeated for an animal while the previous dose still protects it
+- Lists vaccines whose protection ends between two dates
+- Errors use the standard `application/problem+json` format ([RFC 9457](https://www.rfc-editor.org/rfc/rfc9457))
+- Flyway creates the database schema and loads sample data for development
+- Interactive API documentation with Swagger UI
 
-| **Endpoint**                                                       | **HTTP Method** | **Description**                                                                                      |
-|:-------------------------------------------------------------------|:---------------:|:-----------------------------------------------------------------------------------------------------|
-| **customer**                                                       |                 |                                                                                                      |
-| `/v1/customers`                                                    |       GET       | Retrieves all customers                                                                              |
-| `/v1/customers`                                                    |       PUT       | Updates the customer with the given ID                                                               |
-| `/v1/customers`                                                    |      POST       | Adds a new customer                                                                                  |
-| `/v1/customers/search?name={name}`                                 |       GET       | Retrieves the customer with the given name                                                           |
-| `/v1/customers/{id}`                                               |       GET       | Retrieves the customer with the given ID                                                             |
-| `/v1/customers/{id}`                                               |     DELETE      | Deletes the customer with the given ID                                                               |
-| `/v1/customers/{id}/animals`                                       |       GET       | Retrieves all animals belonging to the customer with the given ID.                                   |
-|                                                                    |                 |                                                                                                      |
-| **animal**                                                         |                 |                                                                                                      |
-| `/v1/animals`                                                      |       GET       | Retrieves all animals                                                                                |
-| `/v1/animals`                                                      |       PUT       | Updates the animal with the given ID                                                                 |
-| `/v1/animals`                                                      |      POST       | Adds a new animal                                                                                    |
-| `/v1/animals/search?name={name}`                                   |       GET       | Retrieves the animal with the given name                                                             |
-| `/v1/animals/{id}/vaccines`                                        |       GET       | Retrieves all vaccines received by the animal with the given ID.                                     |
-| `/v1/animals?customerId={customerId}`                              |       GET       | Retrieves all animals belonging to the customer with the given ID.                                   |
-| `/v1/animals/{id}`                                                 |       GET       | Retrieves the animal with the given ID                                                               |
-| `/v1/animals/{id}`                                                 |     DELETE      | Deletes the animal with the given ID                                                                 |
-|                                                                    |                 |                                                                                                      |
-| **vaccine**                                                        |                 |                                                                                                      |
-| `/v1/vaccines`                                                     |       GET       | Retrieves all vaccines the animals have received                                                     |
-| `/v1/vaccines`                                                     |       PUT       | Updates the vaccine with the given ID                                                                |
-| `/v1/vaccines`                                                     |      POST       | Adds a new vaccine received by the animal with the given ID                                          |
-| `/v1/vaccines/{id}`                                                |       GET       | Retrieves the vaccine with the given ID                                                              |
-| `/v1/vaccines/{id}`                                                |     DELETE      | Deletes the vaccine with the given ID                                                                |
-| `/v1/vaccines/expiring-soon`                                       |       GET       | Retrieves vaccines with protection end dates between the given dates                                 |
-|                                                                    |                 |                                                                                                      |
-| **doctor**                                                         |                 |                                                                                                      |
-| `/v1/doctors`                                                      |       GET       | Retrieves all doctors                                                                                |
-| `/v1/doctors`                                                      |       PUT       | Updates the doctor with the given ID                                                                 |
-| `/v1/doctors`                                                      |      POST       | Adds a new doctor                                                                                    |
-| `/v1/doctors/{id}`                                                 |       GET       | Retrieves the doctor with the given ID                                                               |
-| `/v1/doctors/{id}`                                                 |     DELETE      | Deletes the doctor with the given ID                                                                 |
-|                                                                    |                 |                                                                                                      |
-| **available_date**                                                 |                 |                                                                                                      |
-| `/v1/available-dates`                                              |       GET       | Retrieves all available dates for doctors                                                            |
-| `/v1/available-dates`                                              |      POST       | Adds a new available date                                                                            |
-| `/v1/available-dates/{id}`                                         |       GET       | Retrieves the available date with the given ID                                                       |
-| `/v1/available-dates/{id}`                                         |     DELETE      | Deletes the available date with the given ID                                                         |
-|                                                                    |                 |                                                                                                      |
-| **appointment**                                                    |                 |                                                                                                      |
-| `/v1/appointments`                                                 |       GET       | Retrieves all appointments                                                                           |
-| `/v1/appointments`                                                 |       PUT       | Updates the appointment with the given ID                                                            |
-| `/v1/appointments`                                                 |      POST       | Adds a new appointment                                                                               |
-| `/v1/appointments/{id}`                                            |       GET       | Retrieves the appointment with the given ID                                                          |
-| `/v1/appointments/{id}`                                            |     DELETE      | Deletes the appointment with the given ID                                                            |
-| `/v1/appointments/doctors/{doctorId}/appointments-in-date-range`   |       GET       | Retrieves the appointments of the doctor with the given ID that fall within the specified date range |
-| `/v1/appointments/doctors/{doctorId}/appointments-in-date-range`   |       GET       | Retrieves the appointments of the animal with the given ID that fall within the specified date range |
+## Tech stack
 
+| Area | Technology |
+|:--|:--|
+| Language | Java 25 |
+| Framework | Spring Boot 4.2 (Web MVC, Data JPA, Validation) |
+| Database | PostgreSQL, Flyway |
+| Mapping and boilerplate | MapStruct, Lombok |
+| API documentation | springdoc-openapi (Swagger UI) |
+| Tests | JUnit, Mockito, MockMvc |
+| Build | Maven (wrapper included) |
 
-## Installation
+## Getting started
 
-1. Make sure that Java 25 LTS or later is installed on your system.
-```bash
-java -version
-```
-2. To clone the project repository, run the following command in the terminal:
-```bash
+### Prerequisites
+
+- JDK 25 or later (`java -version`)
+- A running PostgreSQL server
+
+Maven does not need to be installed. On Windows, use `mvnw.cmd` instead of `./mvnw`.
+
+### Run the application
+
+1. Clone the repository:
+
+   ```bash
    git clone https://github.com/ikaraozdemir/veterinary-app.git
+   cd veterinary-app
    ```
-3. Create an empty PostgreSQL database named `veterinary`:
+
+2. Create an empty database:
+
    ```bash
    createdb -U postgres veterinary
    ```
-4. Copy `.env.example` to `.env` and fill in your database settings (`DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USERNAME`, `DB_PASSWORD`).
-5. Start the application with the `dev` profile (the default):
+
+3. Copy `.env.example` to `.env` and fill in your [database settings](#configuration). Git ignores `.env`; never commit it.
+
+4. Start the application:
+
    ```bash
    ./mvnw spring-boot:run
    ```
-   On first run Flyway creates the tables (`src/main/resources/db/migration`). In the `dev` profile it also loads made-up sample customers, doctors, animals, vaccines and appointments (`src/main/resources/db/seed`). The sample data is loaded only when the database is empty. Hibernate only validates the schema; it never changes it.
-6. Open Swagger UI at http://localhost:8080/swagger-ui/index.html to try the endpoints.
 
-### Changing the schema
+5. Open Swagger UI at <http://localhost:8080/swagger-ui/index.html>.
 
-Never edit a migration that has already been applied. Add a new file instead, for example `V2__add_appointment_note.sql`, next to `V1__init.sql`, and update the entity to match.
+On the first run Flyway creates the tables and, in the default `dev` profile, adds made-up sample records.
 
-## Secreenshots
-* UML Diagram
-  ![UML_diagram](images/vet-app-UML-updated.png)
+### Try it
 
-* All animals belonging to the customer with the given ID
-![customer_ainmals](images/customerId_animals.png)
+```bash
+curl -X POST http://localhost:8080/v1/customers \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Test Customer", "mpNo": "5550000999", "mail": "test@example.com"}'
+```
 
-* The animals are filtered by customer ID.
-![animals_customerID](images/animals_customerID.png)
+```json
+{
+  "status": true,
+  "message": "Record added",
+  "code": "201",
+  "data": {
+    "id": 4,
+    "name": "Test Customer",
+    "mpNo": "5550000999",
+    "mail": "test@example.com"
+  }
+}
+```
 
-* All vaccines received by the animal with the given ID
-![animal_vaccines](images/animalID_vaccines.png)
+## Configuration
 
-* The vaccines with protection end dates between the given dates
-![expiring_soon](images/vaccines_expiring_soon.png)
+Settings are read from environment variables or from a `.env` file in the directory the application is started from.
 
-* The appointments of the doctor with the given ID that fall within the specified date range
-![doctor_appointments](images/appointments_doctorID.png)
+| Variable | Default | Description |
+|:--|:--|:--|
+| `DB_HOST` | `localhost` | PostgreSQL host |
+| `DB_PORT` | `5432` | PostgreSQL port |
+| `DB_NAME` | `veterinary` | Database name |
+| `DB_USERNAME` | `postgres` | Database user |
+| `DB_PASSWORD` | none, required | Database password |
+| `SPRING_PROFILES_ACTIVE` | `dev` | Active Spring profile |
 
-* The appointments of the animal with the given ID that fall within the specified date range
-  ![doctor_appointments](images/appointment_animalID.png)
+The `dev` profile loads the sample data and logs every SQL statement **with its parameter values**, which include names, phone numbers and emails. Do not use it with real data.
+
+## API overview
+
+| Resource | Base path |
+|:--|:--|
+| Customers | `/v1/customers` |
+| Animals | `/v1/animals` |
+| Doctors | `/v1/doctors` |
+| Doctors' working days | `/v1/available-dates` |
+| Vaccines | `/v1/vaccines` |
+| Appointments | `/v1/appointments` |
+
+The [API reference](docs/api.md) lists every endpoint, request field, business rule and error response.
+
+## Tests
+
+```bash
+./mvnw test
+```
+
+The tests do not need a database.
+
+## Documentation
+
+- [API reference](docs/api.md): endpoints, request fields, rules and errors
+- [Architecture](docs/architecture.md): layers, data model, error handling and migrations
+- [Decision records](docs/adr/README.md): why important technical decisions were made
+- [Contributing](CONTRIBUTING.md): workflow, commit messages and schema changes
+
+## Known limitations
+
+| Limitation | Issue |
+|:--|:--|
+| No authentication or authorization | [#12](https://github.com/ikaraozdemir/veterinary-app/issues/12) |
+| The `dev` profile is the default and there is no `prod` profile | [#13](https://github.com/ikaraozdemir/veterinary-app/issues/13) |
+| Working hours are fixed in the code | [#16](https://github.com/ikaraozdemir/veterinary-app/issues/16) |
+| Two simultaneous requests can book the same slot | [#17](https://github.com/ikaraozdemir/veterinary-app/issues/17) |
+| List endpoints return every row | [#19](https://github.com/ikaraozdemir/veterinary-app/issues/19) |
+
+The API reference also lists [known gaps in input validation](docs/api.md#known-gaps).
 
 ## License
 
 [MIT](https://choosealicense.com/licenses/mit/)
-------------------------------------------------------------------------------------------------------
