@@ -1,25 +1,27 @@
 package com.patika.cohort3.veterinaryapp;
 
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+
 import com.patika.cohort3.veterinaryapp.controller.CustomerController;
 import com.patika.cohort3.veterinaryapp.exception.AlreadyExistsException;
 import com.patika.cohort3.veterinaryapp.exception.NotFoundException;
 import com.patika.cohort3.veterinaryapp.mapper.CustomerMapper;
 import com.patika.cohort3.veterinaryapp.service.abstracts.CustomerService;
-import org.junit.jupiter.api.Disabled;
-import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
-import org.springframework.http.MediaType;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.web.servlet.MockMvc;
-import static org.mockito.ArgumentMatchers.any;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-
-import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 // CustomerController is only the way in: the class under test is GlobalExceptionHandler.
 @WebMvcTest(CustomerController.class)
@@ -85,26 +87,25 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
-    @Disabled("TODO")
     void whenDataIntegrityViolation_ShouldReturn409WithoutSql() throws Exception {
-        // GIVEN customerService.save(...) throws DataIntegrityViolationException with
-        // SQL in its message
+        when(customerService.save(any())).thenThrow(new DataIntegrityViolationException("Detail: Key (mp_no)=(5550000000) already exists."));
 
-        // WHEN POST /v1/customers with VALID_CUSTOMER
-
-        // THEN 409, problem+json, $.detail is the generic message, the body does not
-        // contain the SQL
+        mockMvc.perform(post("/v1/customers").contentType(MediaType.APPLICATION_JSON).content(VALID_CUSTOMER))
+                .andExpect(status().isConflict())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.detail").value("The request conflicts with existing data."))
+                .andExpect(content().string(not(containsString("mp_no"))));
     }
 
     @Test
-    @Disabled("TODO")
     void whenUnexpectedException_ShouldReturn500WithoutDetails() throws Exception {
-        // GIVEN customerService.getById(...) throws RuntimeException with an internal
-        // message
 
-        // WHEN GET /v1/customers/{id}
+        when(customerService.getById(1L)).thenThrow(new RuntimeException("Internal error message"));
 
-        // THEN 500, problem+json, $.detail is the generic message, the body does not
-        // contain the internal message
+        mockMvc.perform(get("/v1/customers/1"))
+                .andExpect(status().isInternalServerError())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.detail").value("An unexpected error occurred."))
+                .andExpect(content().string(not(containsString("Internal error message"))));
     }
 }
