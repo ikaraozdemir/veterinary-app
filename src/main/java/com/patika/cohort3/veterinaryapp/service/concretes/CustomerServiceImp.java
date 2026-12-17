@@ -31,8 +31,8 @@ public class CustomerServiceImp implements CustomerService {
             return customerRepository.save(customer);
         } catch (DataIntegrityViolationException e) {
             String errorMessage = e.getRootCause().getMessage();
-            if (errorMessage.contains("mp_no") && errorMessage.contains("already exists")) {
-                throw new DataIntegrityViolationException("This phone number is already in use. Please enter a different phone number.");
+            if (errorMessage.contains("mp_no")) {
+                throw new AlreadyExistsException("This phone number is already in use. Please enter a different phone number.");
             }
             throw e;
         }
@@ -52,8 +52,8 @@ public class CustomerServiceImp implements CustomerService {
             return customerRepository.save(customer);
         } catch (DataIntegrityViolationException e) {
             String errorMessage = e.getRootCause().getMessage();
-            if (errorMessage.contains("mp_no") && errorMessage.contains("already exists")) {
-                throw new DataIntegrityViolationException("This phone number is already in use. Please enter a different phone number.");
+            if (errorMessage.contains("mp_no")) {
+                throw new AlreadyExistsException("This phone number is already in use. Please enter a different phone number.");
             }
             throw e;
         }
