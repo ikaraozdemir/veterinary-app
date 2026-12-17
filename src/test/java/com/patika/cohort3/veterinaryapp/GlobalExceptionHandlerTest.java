@@ -88,7 +88,9 @@ class GlobalExceptionHandlerTest {
 
     @Test
     void whenDataIntegrityViolation_ShouldReturn409WithoutSql() throws Exception {
-        when(customerService.save(any())).thenThrow(new DataIntegrityViolationException("Detail: Key (mp_no)=(5550000000) already exists."));
+        when(customerService.save(any())).thenThrow(new DataIntegrityViolationException(
+                "ERROR: duplicate key value violates unique constraint \"customer_mp_no_key\". "
+                        + "Detail: Key (mp_no)=(5550000000) already exists."));
 
         mockMvc.perform(post("/v1/customers").contentType(MediaType.APPLICATION_JSON).content(VALID_CUSTOMER))
                 .andExpect(status().isConflict())
