@@ -15,7 +15,7 @@
     <description>veterinary-app</description>
     <properties>
         <java.version>25</java.version>
-        <org.mapstruct.version>1.6.3</org.mapstruct.version>
+        <org.mapstruct.version>1.7.0</org.mapstruct.version>
     </properties>
     <dependencies>
         <dependency>
